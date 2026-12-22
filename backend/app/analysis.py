@@ -44,7 +44,6 @@ from .schemas import (
 # substantially more than the visible report; an incomplete response is not saved.
 MAX_OUTPUT_TOKENS = 64_000
 STANDARD_TIMEOUT_SECONDS = 600.0
-FLEX_TIMEOUT_SECONDS = 900.0
 # Localize hosted search; the tool otherwise assumes a user in the United States.
 WEB_SEARCH_LOCATION = {"type": "approximate", "country": "DE", "timezone": "Europe/Berlin"}
 MAX_SOURCES = 30
@@ -388,7 +387,6 @@ class AnalysisService:
             if region == self.processing_region
             else self.client.with_options(data_residency=region)
         )
-        timeout = FLEX_TIMEOUT_SECONDS if request.service_tier == "flex" else self.timeout
         evidence_documents = [*documents, *([pasted_document] if pasted_document else [])]
         scope = WORKFLOW_PROMPTS[request.workflow]
         if request.workflow == "compliance":
@@ -474,15 +472,9 @@ class AnalysisService:
             kwargs["max_tool_calls"] = 5
         started = perf_counter()
         try:
-            async with asyncio.timeout(timeout):
-                response = await client.responses.create(**kwargs, timeout=timeout)
+            async with asyncio.timeout(self.timeout):
+                response = await client.responses.create(**kwargs, timeout=self.timeout)
         except (TimeoutError, APITimeoutError):
-            if request.service_tier == "flex":
-                raise AnalysisError(
-                    "Flex hat das Zeitlimit von 15 Minuten erreicht. Bitte später erneut "
-                    "versuchen oder Standardverarbeitung wählen.",
-                    504,
-                ) from None
             raise AnalysisError(
                 "Die Analyse hat das Zeitlimit erreicht. Bitte den Umfang "
                 "reduzieren oder erneut starten.",
@@ -495,12 +487,6 @@ class AnalysisService:
                 503,
             ) from None
         except RateLimitError as error:
-            if request.service_tier == "flex" and error.code == "resource_unavailable":
-                raise AnalysisError(
-                    "OpenAI hat derzeit keine Flex-Kapazität. Bitte später erneut starten "
-                    "oder unter Erweiterte Einstellungen den Verarbeitungsmodus ändern.",
-                    429,
-                ) from None
             quota_messages = {
                 "credit_balance_exhausted": (
                     "Das OpenAI-API-Guthaben ist aufgebraucht. Bitte die Abrechnung "
@@ -543,11 +529,9 @@ class AnalysisService:
                     422,
                 ) from None
             if error.status_code == 400 and error.param == "service_tier":
-                tier_label = "Flex" if request.service_tier == "flex" else "Standard"
                 raise AnalysisError(
-                    f"OpenAI hat den Verarbeitungsmodus {tier_label} abgewiesen. "
-                    "Bitte die erlaubten Verarbeitungsmodi im OpenAI-Projekt prüfen "
-                    "oder unter Erweiterte Einstellungen einen anderen Modus wählen.",
+                    "OpenAI hat Standardverarbeitung abgewiesen. "
+                    "Bitte Modellzugriff und Region des OpenAI-Projekts prüfen.",
                     503,
                 ) from None
             if error.status_code == 400 and error.param:
@@ -591,14 +575,10 @@ class AnalysisService:
                     ),
                     503,
                 ) from None
-            if error.status_code == 400 and (region == "eu" or request.service_tier == "flex"):
+            if error.status_code == 400 and region == "eu":
                 raise AnalysisError(
-                    "OpenAI hat die Anfrage abgewiesen. Gewählt: "
-                    + ("Europa" if region == "eu" else "Global")
-                    + " · "
-                    + ("Flex" if request.service_tier == "flex" else "Standard")
-                    + ". Bitte die Verarbeitungseinstellungen und den Modellzugang "
-                    "im OpenAI-Projekt prüfen. Die Auswahl wurde nicht geändert.",
+                    "OpenAI hat die Anfrage für Europa abgewiesen. "
+                    "Bitte Region und Modellzugriff im OpenAI-Projekt prüfen.",
                     503,
                 ) from None
             if error.status_code == 408:

@@ -961,12 +961,6 @@
   border-radius: 12px;
   background: var(--surface-raised);
 }
-.settings-model-row .picker-popover {
-  bottom: auto;
-  top: calc(100% + 8px);
-  left: 0;
-  right: auto;
-}
 .privacy-facts {
   display: flex;
   flex-direction: column;
@@ -976,28 +970,17 @@
 .settings-processing {
   margin: 0 0 24px 32px;
 }
-.settings-processing > .processing-region-field,
-.settings-processing > .service-tier-field {
+.settings-processing > .processing-region-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
   align-items: center;
   gap: 0 24px;
 }
-.settings-processing > .service-tier-field {
-  margin-top: 24px;
-}
-.settings-processing .processing-region-field > .field-label,
-.settings-processing .service-tier-field > .field-label {
+.settings-processing .processing-region-field > .field-label {
   margin-bottom: 0;
 }
-.settings-processing .processing-region-field > .field-help,
-.settings-processing .service-tier-field > .field-help {
+.settings-processing .processing-region-field > .field-help {
   grid-column: 1 / -1;
-}
-.processing-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
 }
 .privacy-facts p {
   max-width: 650px;
@@ -1331,13 +1314,11 @@
     padding-left: 0;
     gap: 15px;
   }
-  .settings-processing > .processing-region-field,
-  .settings-processing > .service-tier-field {
+  .settings-processing > .processing-region-field {
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
   }
-  .settings-processing .processing-region-field > .field-help,
-  .settings-processing .service-tier-field > .field-help {
+  .settings-processing .processing-region-field > .field-help {
     margin-top: 3px;
   }
   .settings-section > .external-link {

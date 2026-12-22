@@ -102,6 +102,8 @@ test('comparison sends selected versions and context to the local API', async ({
     'aria-pressed',
     'false',
   );
+  await page.getByRole('button', { name: 'GPT-6 Luna', exact: true }).click();
+  await page.getByRole('button', { name: 'GPT-6.3 Astra', exact: true }).click();
 
   const analysisResponse = page.waitForResponse(
     (response) =>
@@ -117,8 +119,42 @@ test('comparison sends selected versions and context to the local API', async ({
     source_text: 'Ergänzende Nachricht.',
     context: 'Haftung vergleichen.',
     research: false,
+    model: 'gpt-6.3-astra',
+    effort: 'xhigh',
   });
+  expect(response.request().postDataJSON()).not.toHaveProperty('service_tier');
   // The server has no key: it answers without calling OpenAI and names the setup step.
   await expect(page.getByRole('alert')).toContainText('OPENAI_API_KEY in backend/.env');
   expect(externalRequests).toEqual([]);
+});
+
+test('mobile navigation moves focus and the model menu stays in view', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const menu = page.getByRole('button', { name: 'Navigation öffnen' });
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  const navigation = page.getByRole('dialog', { name: 'Hauptnavigation' });
+  const close = navigation.getByRole('button', { name: 'Navigation schließen' });
+  await expect(close).toBeFocused();
+  expect(await close.boundingBox()).toMatchObject({ width: 44, height: 44 });
+  await page.keyboard.press('Tab');
+  await expect(navigation.getByRole('button', { name: 'Neue Analyse' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(navigation).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await navigation.getByRole('button', { name: 'Einstellungen' }).click();
+  const model = page.getByRole('button', { name: 'GPT-6 Luna', exact: true });
+  await model.click();
+  const astra = page.getByRole('button', { name: 'GPT-6.3 Astra', exact: true });
+  await expect(astra).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'GPT-6.1 Sol', exact: true })).toHaveCount(0);
+  await page.keyboard.press('End');
+  await expect(astra).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(model).toBeFocused();
 });

@@ -30,7 +30,6 @@ import type {
   Model,
   Playbook,
   ProcessingRegion,
-  ServiceTier,
   Workflow,
 } from './types';
 import { Brand, DEFAULT_MODELS, ErrorMessage, Modal, PageTransition, trapTab } from './ui';
@@ -217,9 +216,6 @@ export default function App() {
   const [mobileNavigation, setMobileNavigation] = useState(
     () => window.matchMedia('(max-width: 700px)').matches,
   );
-  const [drawerPresented, setDrawerPresented] = useState(false);
-  const mobileOpenRef = useRef(mobileOpen);
-  mobileOpenRef.current = mobileOpen;
   const [health, setHealth] = useState<Health | null>(null);
   const [defaultModels, setModels] = useState<Model[]>(DEFAULT_MODELS);
   const [customModels, setCustomModels] = useState(readCustomModels);
@@ -236,9 +232,6 @@ export default function App() {
     const value = stored('legalthink-processing-region', 'server');
     return value === 'eu' || value === 'global' ? value : null;
   });
-  const [serviceTier, setServiceTierState] = useState<ServiceTier>(() =>
-    stored('legalthink-service-tier', 'default') === 'flex' ? 'flex' : 'default',
-  );
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const userDocuments = useMemo(
     () => documents.filter((document) => !document.is_demo),
@@ -313,20 +306,13 @@ export default function App() {
   const contentRef = useRef<HTMLElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
-
-  function openNavigation() {
-    setDrawerPresented(true);
-    setMobileOpen(true);
-  }
+  const menuCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 700px)');
     const onChange = () => {
       setMobileNavigation(query.matches);
-      if (!query.matches) {
-        setMobileOpen(false);
-        setDrawerPresented(false);
-      }
+      if (!query.matches) setMobileOpen(false);
     };
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
@@ -369,10 +355,6 @@ export default function App() {
   function setProcessingRegion(value: ProcessingRegion | null) {
     setProcessingRegionState(value);
     savePreference('legalthink-processing-region', value ?? 'server');
-  }
-  function setServiceTier(value: ServiceTier) {
-    setServiceTierState(value);
-    savePreference('legalthink-service-tier', value);
   }
   const navigate = useCallback((next: string) => {
     window.location.hash = next;
@@ -506,7 +488,7 @@ export default function App() {
     const sidebar = sidebarRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    sidebar?.querySelector<HTMLButtonElement>('.sidebar-mobile-close')?.focus();
+    menuCloseRef.current?.focus({ preventScroll: true });
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -519,7 +501,8 @@ export default function App() {
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKey);
-      if (menuTriggerRef.current?.getClientRects().length) menuTriggerRef.current.focus();
+      if (menuTriggerRef.current?.getClientRects().length)
+        menuTriggerRef.current.focus({ preventScroll: true });
       else contentRef.current?.focus({ preventScroll: true });
     };
   }, [mobileOpen]);
@@ -642,7 +625,6 @@ export default function App() {
           playbook_id: playbookId || null,
           research,
           processing_region: processingRegion,
-          service_tier: serviceTier,
         }),
       });
       markAdded(result.id);
@@ -905,16 +887,11 @@ export default function App() {
           aria-label="Hauptnavigation"
           aria-hidden={(mobileNavigation && !mobileOpen) || undefined}
           inert={mobileNavigation && !mobileOpen}
-          data-motion-navigation="true"
-          data-presented={drawerPresented}
           initial={false}
           animate={{ opacity: mobileNavigation && !mobileOpen ? 0 : 1 }}
           transition={
             mobileNavigation ? transition(mobileOpen ? 'enter' : 'exit') : { duration: 0 }
           }
-          onAnimationComplete={() => {
-            if (!mobileOpenRef.current) setDrawerPresented(false);
-          }}
         >
           <div className="sidebar-brand">
             <button
@@ -926,6 +903,7 @@ export default function App() {
             </button>
             <button
               type="button"
+              ref={menuCloseRef}
               className="icon-button sidebar-mobile-close"
               aria-label="Navigation schließen"
               onClick={() => setMobileOpen(false)}
@@ -1012,7 +990,7 @@ export default function App() {
                 aria-controls="workspace-navigation"
                 aria-label="Navigation öffnen"
                 aria-expanded={mobileOpen}
-                onClick={openNavigation}
+                onClick={() => setMobileOpen(true)}
               >
                 <Menu size={20} />
               </button>
@@ -1113,8 +1091,6 @@ export default function App() {
                     onRemoveCustomModel={removeCustomModel}
                     processingRegion={processingRegion}
                     onProcessingRegion={setProcessingRegion}
-                    serviceTier={serviceTier}
-                    onServiceTier={setServiceTier}
                     documents={userDocuments}
                     onDeleteDocument={(item) => askDelete({ type: 'document', item })}
                     onDeleteAllDocuments={() =>
@@ -1179,8 +1155,6 @@ export default function App() {
                     processingRegion={processingRegion}
                     serverDefaultRegion={health?.default_processing_region}
                     onProcessingRegion={setProcessingRegion}
-                    serviceTier={serviceTier}
-                    onServiceTier={setServiceTier}
                     playbooks={playbooks}
                     playbookId={playbookId}
                     onPlaybook={(value) => updateDraft({ playbookId: value })}

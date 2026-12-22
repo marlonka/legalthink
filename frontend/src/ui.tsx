@@ -17,10 +17,29 @@ export const DEFAULT_MODELS: Model[] = [
     default_effort: 'xhigh',
   },
   {
+    id: 'gpt-6.1-terra',
+    name: 'GPT-6.1 Terra',
+    efforts: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+    default_effort: 'xhigh',
+  },
+  {
+    id: 'gpt-6.2-sol',
+    name: 'GPT-6.2 Sol',
+    efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
+    default_effort: 'xhigh',
+  },
+  {
+    id: 'gpt-6.3-astra',
+    name: 'GPT-6.3 Astra',
+    efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
+    default_effort: 'xhigh',
+  },
+  {
     id: 'gpt-6.1-sol',
     name: 'GPT-6.1 Sol',
     efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
     default_effort: 'xhigh',
+    legacy: true,
   },
 ];
 export const EFFORT_NAMES: Record<string, string> = {
@@ -254,6 +273,48 @@ function PickerPopover({
   const present = useIsPresent();
   const { reduced, transition } = useMotionPreferences();
   const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const popover = ref.current;
+    const picker = popover?.parentElement;
+    if (!present || !popover || !picker) return;
+    const main = picker.closest('main');
+    const trigger = picker.querySelector(`[data-picker="${effort ? 'effort' : 'model'}"]`);
+    const prefersBelow = Boolean(picker.closest('.settings-model-row'));
+
+    const placePopover = () => {
+      const gap = 10;
+      const margin = 12;
+      const viewport = main?.getBoundingClientRect();
+      const anchor = picker.getBoundingClientRect();
+      const above = anchor.top - Math.max(0, viewport?.top ?? 0) - gap - margin;
+      const below =
+        Math.min(window.innerHeight, viewport?.bottom ?? Infinity) - anchor.bottom - gap - margin;
+      const left = Math.max(0, viewport?.left ?? 0) + margin;
+      const right = Math.min(window.innerWidth, viewport?.right ?? Infinity) - margin;
+      popover.style.setProperty('--picker-max-width', `${Math.max(0, right - left)}px`);
+
+      const naturalHeight = popover.scrollHeight + popover.offsetHeight - popover.clientHeight;
+      const preferredSpace = prefersBelow ? below : above;
+      const alternateSpace = prefersBelow ? above : below;
+      const usePreferred = preferredSpace >= naturalHeight || preferredSpace >= alternateSpace;
+      const opensBelow = usePreferred ? prefersBelow : !prefersBelow;
+      const space = opensBelow ? below : above;
+      popover.dataset.opensBelow = String(opensBelow);
+      popover.style.setProperty('--picker-max-height', `${Math.max(0, space)}px`);
+
+      const triggerLeft = trigger?.getBoundingClientRect().left ?? anchor.left;
+      const menuLeft = Math.max(left, Math.min(triggerLeft, right - popover.offsetWidth));
+      popover.style.setProperty('--picker-left', `${menuLeft - anchor.left - picker.clientLeft}px`);
+    };
+
+    placePopover();
+    window.addEventListener('resize', placePopover);
+    main?.addEventListener('scroll', placePopover, { passive: true });
+    return () => {
+      window.removeEventListener('resize', placePopover);
+      main?.removeEventListener('scroll', placePopover);
+    };
+  }, [effort, present]);
   useEffect(() => {
     if (!present) return;
     const selected =
@@ -272,6 +333,14 @@ function PickerPopover({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: transition('exit') }}
       transition={transition('enter')}
+      onFocus={(event) => {
+        const panel = event.currentTarget;
+        const frame = panel.getBoundingClientRect();
+        const item = event.target.getBoundingClientRect();
+        const above = item.top - frame.top - 3;
+        const below = item.bottom - frame.bottom + 3;
+        panel.scrollTop += Math.min(above, 0) + Math.max(below, 0);
+      }}
       onKeyDown={(event) => {
         if (effort || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
         const options = Array.from(
@@ -458,25 +527,27 @@ export function ModelPicker({
         {open && (
           <PickerPopover key="picker" id={`${menuId}-${open}`} effort={open === 'effort'}>
             {open === 'model' ? (
-              models.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="picker-option"
-                  disabled={disabled}
-                  aria-pressed={model === item.id}
-                  onClick={() => {
-                    onModel(item.id);
-                    if (!item.efforts.includes(effort)) onEffort(item.default_effort);
-                    closePicker();
-                  }}
-                >
-                  <span>
-                    <strong>{item.name}</strong>
-                  </span>
-                  {model === item.id && <Check size={16} />}
-                </button>
-              ))
+              models
+                .filter((item) => !item.legacy || item.id === model)
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="picker-option"
+                    disabled={disabled}
+                    aria-pressed={model === item.id}
+                    onClick={() => {
+                      onModel(item.id);
+                      if (!item.efforts.includes(effort)) onEffort(item.default_effort);
+                      closePicker();
+                    }}
+                  >
+                    <span>
+                      <strong>{item.name}</strong>
+                    </span>
+                    {model === item.id && <Check size={16} />}
+                  </button>
+                ))
             ) : current.custom ? (
               <label className="custom-effort-select">
                 Denkaufwand

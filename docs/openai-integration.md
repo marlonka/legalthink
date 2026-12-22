@@ -4,12 +4,14 @@ Verified against official OpenAI documentation on **3 October 2026**; request pa
 
 ## Models and reasoning
 
-| API model | Supported `reasoning.effort` | API default |
-| --- | --- | --- |
-| `gpt-6-luna` | `none`, `low`, `medium`, `high`, `xhigh`, `max` | `medium` |
-| `gpt-6.1-sol` | `low`, `medium`, `high`, `xhigh`, `max` | `medium` |
+| API model | Supported `reasoning.effort` |
+| --- | --- |
+| [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | `none`, `low`, `medium`, `high`, `xhigh`, `max` |
+| [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) | `none`, `low`, `medium`, `high`, `xhigh`, `max` |
+| [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) | `low`, `medium`, `high`, `xhigh`, `max` |
+| [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | `low`, `medium`, `high`, `xhigh`, `max` |
 
-Keep the requested model identifiers. Validate the model/effort pair on the server and reset an incompatible selection in the UI. Codex's model menu is a separate product surface; its `ultra` option is not an API capability established by these model pages. Both API models support Responses, Structured Outputs, web search, and prompt caching. Documentation establishes capability, not availability to a particular API project. Sources: [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol).
+The official model pages list Responses, Structured Outputs, web search, and prompt caching for each of these models. The app validates the model and effort together and sends the selected effort explicitly. A saved GPT-6.1 Sol selection stays available until the user chooses another model. The API still accepts its original ID and effort values. Project access to the added models remains unverified. [OpenAI model catalog](https://developers.openai.com/api/docs/models).
 
 Use the Responses API. Omit `temperature`, `top_p`, and log-probability options for reasoning requests. Higher effort needs workload evaluation; it does not establish that a legal conclusion is correct. Source: [GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra).
 
@@ -110,17 +112,17 @@ The application saves reports, source references, creation time, model/effort, p
 
 `OPENAI_PROCESSING_REGION=global|eu` defines the deployment default; absent configuration means Global. A request may explicitly select either region or inherit the server default with `processing_region: null`. The backend passes it as the SDK's `data_residency` option, which resolves to the fixed `https://api.openai.com/v1` or `https://eu.api.openai.com/v1` URL and ignores `OPENAI_BASE_URL`. SDK 3.46 also lists `us`, `ae`, `au`, `in` and `jp`; the application offers only Global and EU. Browser input cannot supply an arbitrary hostname. `/api/health` exposes `default_processing_region`, not credentials or an assertion of approved residency.
 
-EU means Europe (EEA + Switzerland). The official guide lists Standard and Flex regional support for Luna and Sol, including Responses and Web Search. Eligibility and approved retention controls still apply; a Global-geography project may use a regional endpoint only when those requirements are met. No eligibility-discovery API is documented, so the application does not probe with client documents or claim automatic detection. Deployers with an eligible project configure EU as their server default. An EU request never falls back to Global after an error. The saved report records the selected endpoint region; it cannot independently verify OpenAI's internal processing location. The UI links directly to OpenAI for regional requirements and pricing instead of copying provider rules or rates. [Regional requirements](https://developers.openai.com/api/docs/guides/your-data), [pricing](https://developers.openai.com/api/docs/pricing).
+EU means Europe (EEA + Switzerland). OpenAI lists Standard regional support for the built-in models. Check regional eligibility, hosted-tool support and retention settings for the deployment. An EU request stays on the EU endpoint after an error. The saved report records the selected endpoint region. [Regional requirements](https://developers.openai.com/api/docs/guides/data-residency).
 
-### Flex processing
+### Standard processing
 
-`service_tier: "default"` explicitly requests Standard; `"flex"` requests Flex. Avoid `"auto"` so a project default cannot silently select a different priced tier. The setting applies to the single Responses request, including its hosted web search. The guide documents request-time selection rather than a separate project activation switch. Actual access remains subject to the project and model. The UI offers these modes and links to the provider's current terms without embedding prices or discounts. [Flex guide](https://developers.openai.com/api/docs/guides/flex-processing), [Flex prices](https://developers.openai.com/api/docs/pricing?latest-pricing=flex).
+`service_tier: "default"` explicitly requests Standard, including for hosted web search. The API accepts an omitted tier or the explicit value `"default"` and rejects other tiers before contacting OpenAI. [Responses create](https://developers.openai.com/api/reference/resources/responses/methods/create).
 
-Flex uses a 900-second request deadline, compared with 600 seconds for Standard. The earlier 180-second Standard deadline could end long `xhigh` requests the provider still processes and bills. User cancellation remains available. Requests are not automatically retried and cannot silently switch to the more expensive Standard tier. Flex resource-unavailable responses are surfaced for an explicit later retry or a user-selected Standard request. No latency guarantee is derived from a provider comparison screenshot. Reports keep `requested_service_tier` separately from the provider-reported `service_tier`; an absent actual tier stays unknown. Older reports retain unknown region/tier metadata. These contracts are verified offline; eligibility, actual billing and live latency remain unverified.
+The usual timeout is 600 seconds, with user cancellation available. Reports keep `requested_service_tier` and the provider-reported `service_tier` separately. Historical values remain readable.
 
 ## Provider errors
 
-Provider errors are translated into German recovery instructions before they reach the UI. Quota and spending limits, temporary rate limits, unavailable Flex capacity, rejected processing modes, EU access errors, context limits, timeouts and provider outages have distinct messages. Unknown provider messages are not forwarded because they can contain submitted content. The frontend displays the backend's safe `detail` in an alert. Errors do not trigger a retry or change the selected region or processing mode. [OpenAI error codes](https://developers.openai.com/api/docs/guides/error-codes).
+Provider errors are translated into German recovery instructions before they reach the UI. Quota and spending limits, temporary rate limits, rejected Standard processing, EU access errors, context limits, timeouts and provider outages have distinct messages. Unknown provider messages can contain submitted content. The frontend displays the backend's safe `detail` in an alert. [OpenAI error codes](https://developers.openai.com/api/docs/guides/error-codes).
 
 ## Deferred live validation
 

@@ -37,7 +37,7 @@ export default function ProcessingRegionField({
         <option value="global">Global</option>
         <option value="eu">Europa (EWR + Schweiz)</option>
       </select>
-      <p className="field-help processing-links" id={`${id}-help`}>
+      <p className="field-help" id={`${id}-help`}>
         <ExternalLink url="https://developers.openai.com/api/docs/guides/your-data#data-residency-controls">
           Regionen bei OpenAI
         </ExternalLink>

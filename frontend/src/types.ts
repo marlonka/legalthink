@@ -6,7 +6,6 @@ export type ComplianceTask = 'general' | 'avv' | 'dsfa';
 export type DemoScenario = Workflow | 'avv' | 'dsfa';
 export type Severity = 'high' | 'medium' | 'low' | 'info';
 export type ProcessingRegion = 'global' | 'eu';
-export type ServiceTier = 'default' | 'flex';
 export interface DocumentRecord {
   id: string;
   name: string;
@@ -23,6 +22,7 @@ export interface Model {
   efforts: string[];
   default_effort: string;
   custom?: boolean;
+  legacy?: boolean;
   supports_web_search?: boolean;
 }
 export interface Finding {
@@ -88,7 +88,7 @@ export interface Analysis {
   provider_duration_ms?: number | null;
   prompt_version?: string | null;
   processing_region?: ProcessingRegion | null;
-  requested_service_tier?: ServiceTier | null;
+  requested_service_tier?: 'default' | 'flex' | null;
   service_tier?: string | null;
   sources?: { title: string; url: string }[];
 }

@@ -50,6 +50,19 @@
 .model-picker > .motion-picker-popover {
   width: min(290px, calc(100vw - 36px));
   min-width: 0;
+  max-width: var(--picker-max-width, calc(100vw - 36px));
+  max-height: var(--picker-max-height, none);
+  left: var(--picker-left, 0px);
+  right: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  transition-property: none;
+}
+
+.model-picker > .motion-picker-popover[data-opens-below='true'] {
+  bottom: auto;
+  top: calc(100% + 10px);
 }
 
 .motion-modal-backdrop[aria-hidden='true'],

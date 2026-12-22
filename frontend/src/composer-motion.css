@@ -221,11 +221,8 @@
   visibility: visible;
 }
 
-.composer-options.aligned-composer-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 24px;
+.composer-options .processing-region-field {
+  max-width: 24rem;
 }
 
 .composer-playbook-field {
@@ -322,9 +319,6 @@
 }
 
 @media (max-width: 700px) {
-  .composer-options.aligned-composer-options {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .composer-source-text,
   .composer-instruction-text {
     margin-left: 19px;
@@ -424,9 +418,5 @@
     grid-column: 1 / -1;
     grid-row: 3;
     width: 100%;
-  }
-
-  .composer-options.aligned-composer-options {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

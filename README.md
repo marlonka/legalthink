@@ -96,11 +96,11 @@ Die Serverkonfiguration liegt in `backend/.env`. Änderungen erfordern einen Neu
 
 Weitere Betriebsoptionen stehen in der [Konfigurationsvorlage](backend/.env.example) und der [Architektur](docs/architecture.md#operational-scope).
 
-**Modell:** Neue Installationen und Browserprofile starten mit `gpt-6-luna` und **Sehr hoch** (`xhigh`). `gpt-6.1-sol` steht zur Auswahl; eine eigene Auswahl bleibt im jeweiligen Browser gespeichert. Weitere Modell-IDs lassen sich in den Einstellungen ergänzen, sofern sie Responses API und Structured Outputs unterstützen. Das Hinzufügen prüft keinen Modellzugang und löst keinen API-Aufruf aus.
+**Modell:** Neue Installationen und Browserprofile starten mit `gpt-6-luna` und **Sehr hoch** (`xhigh`). Zur Auswahl stehen auch `gpt-6.1-terra`, `gpt-6.2-sol` und `gpt-6.3-astra`. Eine gespeicherte Auswahl von `gpt-6.1-sol` bleibt bis zum Modellwechsel verfügbar. Weitere Modell-IDs lassen sich in den Einstellungen ergänzen, sofern sie Responses API und Structured Outputs unterstützen. Das Hinzufügen prüft keinen Modellzugang und löst keinen API-Aufruf aus.
 
 **Webrecherche:** standardmäßig aktiviert; über das Globussymbol neben der Modellauswahl abschaltbar. Nutzt OpenAIs gehostete Websuche; Suchanfragen können Dokumentinhalte enthalten.
 
-**Region und Verarbeitung:** Global/EU sowie Standard/Flex sind in den erweiterten Einstellungen wählbar. Die Regionsauswahl bestimmt den Endpoint, bestätigt aber keine Projektfreigabe oder Datenresidenz. Bei Fehlern gibt es keinen automatischen Wechsel zu Global oder Standard und keine automatische Wiederholung. Details zu Modellen, Verarbeitung und Prompt-Caching: [OpenAI-Integration](docs/openai-integration.md).
+**Region und Verarbeitung:** Global oder Europa sind in den erweiterten Einstellungen wählbar. Die Regionsauswahl bestimmt den Endpoint. Analysen verwenden Standardverarbeitung und bleiben bei Fehlern in der gewählten Region. Details zu Projektfreigabe, Datenresidenz und Prompt-Caching stehen in der [OpenAI-Integration](docs/openai-integration.md).
 
 ## Daten und Grenzen
 

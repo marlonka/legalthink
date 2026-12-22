@@ -15,7 +15,6 @@ import {
 import { ErrorMessage, Modal, ModelPicker } from './ui';
 import { INSTRUCTION_TEMPLATES } from './instruction-templates';
 import DocumentPicker from './DocumentPicker';
-import ServiceTierField from './ServiceTierField';
 import ProcessingRegionField from './ProcessingRegionField';
 import { useDocumentPreview } from './DocumentPreview';
 import { COMPLIANCE_TASKS, WORKFLOWS } from './workflows';
@@ -25,7 +24,6 @@ import type {
   Model,
   Playbook,
   ProcessingRegion,
-  ServiceTier,
   Workflow,
 } from './types';
 import { MAX_INSTRUCTION_CHARS, MAX_MATERIAL_CHARS } from './types';
@@ -57,8 +55,6 @@ interface Props {
   processingRegion: ProcessingRegion | null;
   serverDefaultRegion: ProcessingRegion | undefined;
   onProcessingRegion: (value: ProcessingRegion | null) => void;
-  serviceTier: ServiceTier;
-  onServiceTier: (value: ServiceTier) => void;
   playbooks: Playbook[];
   playbookId: string;
   onPlaybook: (value: string) => void;
@@ -99,8 +95,6 @@ export default function Start(props: Props) {
     processingRegion,
     serverDefaultRegion,
     onProcessingRegion,
-    serviceTier,
-    onServiceTier,
     playbooks,
     playbookId,
     onPlaybook,
@@ -472,22 +466,16 @@ export default function Start(props: Props) {
             </motion.span>
           </button>
           <p className="analysis-data-note" id="analysis-data-note">
-            Beim Start werden die ausgewählten Inhalte an OpenAI gesendet.
+            Beim Start werden die ausgewählten Inhalte zur Standardverarbeitung an OpenAI gesendet.
           </p>
         </div>
         <Collapse open={options} id="analysis-options" className="composer-options-collapse">
-          <div className="composer-options aligned-composer-options">
+          <div className="composer-options">
             <ProcessingRegionField
               id="analysis-processing-region"
               value={processingRegion}
               serverDefaultRegion={serverDefaultRegion}
               onChange={onProcessingRegion}
-              disabled={running}
-            />
-            <ServiceTierField
-              id="analysis-service-tier"
-              value={serviceTier}
-              onChange={onServiceTier}
               disabled={running}
             />
           </div>
@@ -516,9 +504,7 @@ export default function Start(props: Props) {
           <div className="analysis-progress" role="status">
             <span />
             <div>
-              <strong>
-                {serviceTier === 'flex' ? 'Analyse mit Flex läuft …' : 'Analyse läuft …'}
-              </strong>
+              <strong>Analyse läuft …</strong>
             </div>
             <button ref={cancelButton} type="button" className="text-button" onClick={onCancel}>
               Warten abbrechen

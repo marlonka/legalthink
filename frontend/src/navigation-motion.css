@@ -13,12 +13,4 @@
     transform: none;
     translate: none;
   }
-
-  .sidebar[data-motion-navigation][data-presented='true'] {
-    box-shadow: var(--shadow-modal);
-  }
-
-  .sidebar[data-motion-navigation][data-presented='false'] {
-    visibility: hidden;
-  }
 }
