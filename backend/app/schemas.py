@@ -14,7 +14,6 @@ DemoScenario = Literal[
 ]
 Effort = Literal["auto", "none", "minimal", "low", "medium", "high", "xhigh", "max"]
 ProcessingRegion = Literal["global", "eu"]
-ServiceTier = Literal["default", "flex"]
 Severity = Literal["high", "medium", "low", "info"]
 MAX_MATERIAL_CHARS = 1_000_000
 MAX_INSTRUCTION_CHARS = 10_000
@@ -27,10 +26,29 @@ MODELS = [
         "default_effort": "xhigh",
     },
     {
+        "id": "gpt-6.1-terra",
+        "name": "GPT-6.1 Terra",
+        "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+        "default_effort": "xhigh",
+    },
+    {
+        "id": "gpt-6.2-sol",
+        "name": "GPT-6.2 Sol",
+        "efforts": ["low", "medium", "high", "xhigh", "max"],
+        "default_effort": "xhigh",
+    },
+    {
+        "id": "gpt-6.3-astra",
+        "name": "GPT-6.3 Astra",
+        "efforts": ["low", "medium", "high", "xhigh", "max"],
+        "default_effort": "xhigh",
+    },
+    {
         "id": "gpt-6.1-sol",
         "name": "GPT-6.1 Sol",
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "default_effort": "xhigh",
+        "legacy": True,
     },
 ]
 
@@ -89,7 +107,7 @@ class AnalysisRequest(StrictModel):
     playbook_id: str | None = None
     research: bool = True
     processing_region: ProcessingRegion | None = None
-    service_tier: ServiceTier = "default"
+    service_tier: Literal["default"] = "default"
     compliance_task: ComplianceTask = "general"
 
     @field_validator("model")
@@ -248,7 +266,7 @@ class Analysis(StrictModel):
     provider_request_id: str | None = None
     provider_duration_ms: int | None = None
     processing_region: ProcessingRegion | None = None
-    requested_service_tier: ServiceTier | None = None
+    requested_service_tier: Literal["default", "flex"] | None = None
     service_tier: str | None = None
     prompt_version: str | None = None
     document_ids: list[str] = Field(default_factory=list)

@@ -22,7 +22,7 @@ body:
     id: environment
     attributes:
       label: Umgebung
-      description: Commit oder Version, Betriebssystem und Browser; Entwicklungsserver oder gebauter Stand. Bei Analysefehlern auch Modell-ID, Denkstufe, Region, Standard/Flex und Webrecherche angeben.
+      description: Commit oder Version, Betriebssystem und Browser; Entwicklungsserver oder gebauter Stand. Bei Analysefehlern auch Modell-ID, Denkstufe, Region und Webrecherche angeben.
     validations:
       required: true
   - type: textarea

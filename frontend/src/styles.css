@@ -815,15 +815,12 @@ code {
   font-size: 12px;
   line-height: 1.75;
 }
-.service-tier-field,
 .processing-region-field {
   min-width: 0;
 }
-.service-tier-field > .field-label,
 .processing-region-field > .field-label {
   margin: 0 0 9px;
 }
-.service-tier-field > select,
 .processing-region-field > select {
   width: 100%;
   min-width: 0;
@@ -912,6 +909,7 @@ code {
     position: fixed;
     inset: 0 auto 0 0;
     width: min(var(--sidebar-width), calc(100vw - 48px));
+    box-shadow: var(--shadow-modal);
   }
   .sidebar-overlay {
     display: block;
@@ -923,6 +921,11 @@ code {
   .sidebar-mobile-close,
   .mobile-menu {
     display: inline-flex;
+  }
+  .sidebar-brand .sidebar-mobile-close {
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -3px;
   }
   .mobile-page-name {
     display: inline;
@@ -993,7 +996,6 @@ code {
     padding: 20px 19px;
   }
   .field-label input,
-  .service-tier-field > select,
   .processing-region-field > select {
     min-height: 44px;
     font-size: 16px;

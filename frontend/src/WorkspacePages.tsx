@@ -22,22 +22,13 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type {
-  Analysis,
-  DocumentRecord,
-  Health,
-  Model,
-  Playbook,
-  ProcessingRegion,
-  ServiceTier,
-} from './types';
+import type { Analysis, DocumentRecord, Health, Model, Playbook, ProcessingRegion } from './types';
 import type { ThemePreference } from './theme';
 import { api } from './types';
 import { dateLabel, ErrorMessage, ExternalLink, Modal, ModelPicker } from './ui';
 import { workflowName } from './workflows';
 import { reviewCount } from './review-workflows';
 import { useDocumentPreview } from './DocumentPreview';
-import ServiceTierField from './ServiceTierField';
 import ProcessingRegionField from './ProcessingRegionField';
 import CustomModels from './CustomModels';
 
@@ -445,8 +436,6 @@ export function Settings({
   onRemoveCustomModel,
   processingRegion,
   onProcessingRegion,
-  serviceTier,
-  onServiceTier,
   documents,
   onDeleteDocument,
   onDeleteAllDocuments,
@@ -465,8 +454,6 @@ export function Settings({
   onRemoveCustomModel: (id: string) => void;
   processingRegion: ProcessingRegion | null;
   onProcessingRegion: (value: ProcessingRegion | null) => void;
-  serviceTier: ServiceTier;
-  onServiceTier: (value: ServiceTier) => void;
   documents: DocumentRecord[];
   onDeleteDocument: (document: DocumentRecord) => void;
   onDeleteAllDocuments: () => void;
@@ -598,11 +585,6 @@ export function Settings({
             value={processingRegion}
             serverDefaultRegion={health?.default_processing_region}
             onChange={onProcessingRegion}
-          />
-          <ServiceTierField
-            id="settings-service-tier"
-            value={serviceTier}
-            onChange={onServiceTier}
           />
         </div>
         <div className="privacy-facts">

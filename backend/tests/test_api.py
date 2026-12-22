@@ -431,6 +431,13 @@ def test_validation_errors_never_echo_document_text(client):
     assert single.status_code == 422
     assert single.json()["detail"].startswith("Der Versionsvergleich benötigt genau zwei Dokumente")
     assert "PRIVATE" not in single.text
+    removed_tier = client.post(
+        "/api/analyses",
+        json={"workflow": "contract", "source_text": "PRIVATE Sachverhalt", "service_tier": "flex"},
+    )
+    assert removed_tier.status_code == 422
+    assert "service_tier" in removed_tier.json()["detail"]
+    assert "PRIVATE" not in removed_tier.text
     assert not service.calls
     assert client.get("/api/analyses").json() == []
 
@@ -473,10 +480,13 @@ def test_older_reports_recover_source_names_without_rewriting_saved_data(client)
     ):
         analysis.pop(field, None)
     analysis["usage"] = {"input_tokens": 2000, "output_tokens": 400, "cached_tokens": 1000}
+    analysis["requested_service_tier"] = "flex"
+    analysis["service_tier"] = "flex"
     client.app.state.store.put("analyses", analysis)
     loaded = client.get(f"/api/analyses/{analysis['id']}").json()
     assert loaded["usage"]["cache_write_tokens"] is None
     assert loaded["provider_duration_ms"] is None and loaded["prompt_version"] is None
+    assert loaded["requested_service_tier"] == loaded["service_tier"] == "flex"
     assert loaded["source_text_document_id"] is None
     assert loaded["source_text_document_name"] is None
     assert all(

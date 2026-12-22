@@ -123,7 +123,7 @@ Der Prüfauftrag ist anfangs 224 px hoch und enthält eine bearbeitbare, auf die
 
 Dateitypen und Größenlimit stehen beim Hinzufügen. Datenübermittlung steht am Start der Analyse. Der Hinweis zur möglichen Übernahme von Dokumentinhalten in Suchanfragen steht bei Webrecherche. Kein allgemeiner Datenschutzhinweis als Dekoration unter jeder Seite.
 
-Die Playbook-Auswahl steht mit der sichtbaren Beschriftung „Playbook:“ direkt links neben dem Webrecherche-Globus in der Werkzeugleiste. Darunter öffnet „Erweiterte Einstellungen“ die Verarbeitungsregion und den Verarbeitungsmodus Standard/Flex. Der Übertragungshinweis steht rechts daneben, auf schmalen Flächen darunter. Die Werte von Region und Verarbeitungsmodus stehen ausschließlich in den geöffneten Einstellungen. Laufende Analyse zeigt Status und Abbruchaktion; vorhandene Eingaben bleiben erhalten. Endet sie, während eine andere Seite offen ist, bleibt diese Seite stehen; ein Hinweis nennt den Bericht und öffnet ihn mit „Öffnen“. Schließen oder Neuladen des Tabs während der Analyse fragt nach. Dateien werden nur im Composer angenommen; anderswo abgelegte Dateien werden abgewiesen.
+Die Playbook-Auswahl steht mit der sichtbaren Beschriftung „Playbook:“ direkt links neben dem Webrecherche-Globus in der Werkzeugleiste. Darunter öffnet „Erweiterte Einstellungen“ die Verarbeitungsregion. Der Übertragungshinweis steht rechts daneben, auf schmalen Flächen darunter. Der Regionswert steht in den geöffneten Einstellungen. Laufende Analyse zeigt Status und Abbruchaktion; vorhandene Eingaben bleiben erhalten. Endet sie, während eine andere Seite offen ist, bleibt diese Seite stehen; ein Hinweis nennt den Bericht und öffnet ihn mit „Öffnen“. Schließen oder Neuladen des Tabs während der Analyse fragt nach. Dateien werden nur im Composer angenommen; anderswo abgelegte Dateien werden abgewiesen.
 
 Webrecherche ist bei neuen Entwürfen und API-Anfragen standardmäßig aktiv. Sie nutzt das OpenAI-Suchwerkzeug. Bewusstes Abschalten bleibt für den jeweiligen Entwurf erhalten; ein Aufgabenwechsel überschreibt diese Wahl nicht.
 
@@ -160,7 +160,7 @@ Technische Informationen nur dort, wo sie zur Einrichtung oder Diagnose nötig s
 
 Die Verarbeitungsregion lässt sich als Servervorgabe, Global oder Europa wählen. Die Servervorgabe wird erst nach geladener Konfiguration als bekannte Region angezeigt. Ein Link führt zu OpenAIs Informationen zu Regionen und Datenkontrollen. Die Oberfläche übernimmt keine Preisangaben, Rabatte, Aufschläge oder Anbieter-Voraussetzungen.
 
-Standard oder Flex ist in Einstellungen und erweiterten Einstellungen wählbar. Links führen zu OpenAIs Flex-Beschreibung und Preisen; die Linkzeile bleibt bei der Auswahl gleich hoch. Angefragte und vom Anbieter gemeldete Verarbeitung bleiben in den Berichtsdetails getrennt.
+Analysen verwenden Standardverarbeitung. Angefragte und vom Anbieter gemeldete Verarbeitung bleiben in den Berichtsdetails getrennt.
 
 Im Abschnitt „OpenAI API“ steht „Status aktualisieren“ rechts neben der Überschrift. Der Schlüsselstatus folgt darunter. Der Status bestätigt lediglich, ob ein Schlüssel hinterlegt ist; er ist keine Verbindungs- oder Modellfreigabeprüfung. Technische Speicherparameter gehören in die Integrationsdokumentation, nicht in diese Oberfläche.
 
@@ -172,7 +172,7 @@ Gespeicherte Dokumente zeigen nur eigene Quellen. Mitgelieferte Beispiele bleibe
 - Hintergrundfläche hebt sich von Composer oder Seite ab; eine dünne Kontur reicht neben einem zurückhaltenden Schatten.
 - Gewählte Werte erhalten Häkchen oder einen eindeutigen Auswahlzustand. Auswahl nicht allein durch Farbe darstellen.
 - Modellmenü zeigt die Modellnamen. Keine erfundenen Qualitätsversprechen oder generische Beschreibung je Modell.
-- Standardauswahl: GPT-6 Luna mit Denkaufwand Sehr hoch (`xhigh`). Beide angebotenen Modelle verwenden `xhigh` als Standard-Denkaufwand. Explizite gültige Nutzerauswahl bleibt gespeichert.
+- Standardauswahl: GPT-6 Luna mit Denkaufwand Sehr hoch (`xhigh`). Die mitgelieferten Modelle verwenden `xhigh` als Standard-Denkaufwand. Explizite gültige Nutzerauswahl bleibt gespeichert.
 - Die Werkzeugleiste enthält Playbook, Webrecherche, Modell/Denkaufwand und Startaktion in dieser Reihenfolge. Die Playbook-Auswahl erhält feste Grenzen und kürzt lange Namen; vollständige Namen bleiben zugänglich. Der Globus-Schalter behält eine feste Größe, `aria-pressed`, Auswahlfläche und Häkchen. Der Hinweis zu Dokumentinhalten in Suchanfragen steht im Tooltip und ist für Screenreader zugänglich. „Erweiterte Einstellungen“ steht darunter. Auf schmalen Flächen bilden Playbook und Globus gemeinsam die erste Werkzeugzeile.
 - Denkaufwand verwendet nur vom gewählten Modell unterstützte Werte. Bei einem Modellwechsel bleibt die Auswahl gültig.
 - Denkaufwand verwendet einen nativen Range-Slider mit diskreten Stufen. Der aktuelle Wert steht oberhalb der Spur. Unterstützte Stufen werden in ihrer Reihenfolge auf die ganzzahligen Slider-Werte abgebildet; keine Zwischenwerte erfinden.
@@ -184,6 +184,7 @@ Gespeicherte Dokumente zeigen nur eigene Quellen. Mitgelieferte Beispiele bleibe
 ## Mobile Darstellung
 
 - Navigation wird unterhalb des vorhandenen Desktop-Breakpoints zum bedienbaren Drawer. Der vorhandene Breakpoint liegt bei 700 px und wird nur bei nachgewiesenem Platzproblem geändert.
+- Beim Öffnen erhält „Navigation schließen“ den Fokus. Beim Schließen kehrt er zur Menütaste zurück. Beide Tasten haben eine Trefffläche von 44 × 44 px.
 - Kopfzeile zeigt Seitenidentität und Navigationstaste. Keine zusätzliche Logo- oder Sloganfläche.
 - Außenabstand 16 px, bei sehr schmalen Ansichten mindestens 12 px.
 - Workflow-Auswahl und Composer-Werkzeuge dürfen umbrechen. Reihenfolge und Beschriftung bleiben erhalten.

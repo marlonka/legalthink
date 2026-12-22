@@ -254,7 +254,7 @@ async def test_default_research_retains_only_provider_attributed_urls():
 
     def handler(request):
         assert str(request.url) == "https://eu.api.openai.com/v1/responses"
-        assert request.extensions["timeout"]["read"] == 900
+        assert request.extensions["timeout"]["read"] == 5
         captured.append(json.loads(request.content))
         response = provider_response(
             annotations=[
@@ -297,7 +297,7 @@ async def test_default_research_retains_only_provider_attributed_urls():
                 },
             },
         )
-        response["service_tier"] = "flex"
+        response["service_tier"] = "default"
         return httpx2.Response(200, json=response)
 
     service, client = service_with_handler(handler)
@@ -306,8 +306,8 @@ async def test_default_research_retains_only_provider_attributed_urls():
             AnalysisRequest(
                 workflow="contract",
                 document_ids=[DOC.id],
+                model="gpt-6.3-astra",
                 processing_region="eu",
-                service_tier="flex",
             ),
             [DOC],
         )
@@ -316,9 +316,11 @@ async def test_default_research_retains_only_provider_attributed_urls():
     assert captured[0]["tools"][0]["type"] == "web_search"
     assert captured[0]["tools"][0]["user_location"]["country"] == "DE"
     assert captured[0]["include"] == ["web_search_call.action.sources"]
-    assert captured[0]["service_tier"] == "flex"
+    assert captured[0]["model"] == "gpt-6.3-astra"
+    assert captured[0]["reasoning"] == {"effort": "xhigh"}
+    assert captured[0]["service_tier"] == "default"
     assert result.processing_region == "eu"
-    assert result.requested_service_tier == result.service_tier == "flex"
+    assert result.requested_service_tier == result.service_tier == "default"
     assert result.findings[0].source_urls == [url]
     assert [source.url for source in result.sources] == [url, *consulted[:29]]
 
@@ -530,20 +532,19 @@ async def test_provider_non_results_fail_closed(payload, expected):
 
 
 @pytest.mark.parametrize(
-    "status,code,param,region,tier,expected_status,detail",
+    "status,code,param,region,expected_status,detail",
     [
-        (429, "rate_limit_exceeded", None, "global", "default", 429, "Ratenlimit"),
-        (429, "project_spend_limit_exceeded", None, "global", "default", 429, "Projektlimit"),
-        (403, "model_not_found", None, "global", "default", 503, "Modellzugriff"),
-        (429, "resource_unavailable", None, "eu", "flex", 429, "Flex-Kapazität"),
-        (403, "permission_denied", None, "eu", "default", 503, "nicht global wiederholt"),
-        (400, None, "service_tier", "global", "default", 503, "Standard"),
-        (400, "context_length_exceeded", None, "eu", "flex", 422, "Dokumente oder Text"),
-        (503, "server_is_overloaded", None, "global", "default", 503, "vorübergehend"),
+        (429, "rate_limit_exceeded", None, "global", 429, "Ratenlimit"),
+        (429, "project_spend_limit_exceeded", None, "global", 429, "Projektlimit"),
+        (403, "model_not_found", None, "global", 503, "Modellzugriff"),
+        (403, "permission_denied", None, "eu", 503, "nicht global wiederholt"),
+        (400, None, "service_tier", "global", 503, "Standard"),
+        (400, "context_length_exceeded", None, "eu", 422, "Dokumente oder Text"),
+        (503, "server_is_overloaded", None, "global", 503, "vorübergehend"),
     ],
 )
 async def test_provider_access_errors_are_actionable_without_retry_or_private_details(
-    status, code, param, region, tier, expected_status, detail
+    status, code, param, region, expected_status, detail
 ):
     calls = []
 
@@ -569,7 +570,6 @@ async def test_provider_access_errors_are_actionable_without_retry_or_private_de
                     workflow="contract",
                     document_ids=[DOC.id],
                     processing_region=region,
-                    service_tier=tier,
                 ),
                 [DOC],
             )
@@ -580,7 +580,7 @@ async def test_provider_access_errors_are_actionable_without_retry_or_private_de
     assert "PRIVATE" not in error.value.detail
     assert len(calls) == 1
     assert calls[0].url.host == ("eu.api.openai.com" if region == "eu" else "api.openai.com")
-    assert json.loads(calls[0].content)["service_tier"] == tier
+    assert json.loads(calls[0].content)["service_tier"] == "default"
 
 
 async def test_timeout_and_cancellation_stop_provider_work(monkeypatch):
