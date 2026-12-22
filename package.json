@@ -3,10 +3,10 @@
   "description": "Local document review for German legal work",
   "license": "MIT",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -17,7 +17,7 @@
     "format:check": "prettier --check frontend/src frontend/*.ts tests scripts *.ts *.json"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "prettier": "3.10.2"
+    "@playwright/test": "1.66.1",
+    "prettier": "3.10.3"
   }
 }
